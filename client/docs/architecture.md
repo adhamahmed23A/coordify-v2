@@ -311,6 +311,7 @@ Rules: test behavior, not implementation details. Query elements by role and lab
 ## 17. Code conventions
 
 - **File names** are kebab-case everywhere, e.g. `project-card.tsx`, `use-project.ts` (A20).
+- **Component content** (A23): each component keeps its copy, links, labels and option lists in a `<COMPONENT>_CONTENT` object (`as const`) at the top of its own file. Never hard-code strings in JSX, and don't create separate constants files.
 - Use **named exports** only (Proposed). Default exports are allowed only where Next requires them (pages, layouts and other route files).
 - **Imports** use the `@/` alias for cross-directory imports and relative imports only within the same folder. Boundaries are enforced by ESLint (A19, open item O7).
 - **Naming:** components are `PascalCase`, hooks are `useThing`, Zustand stores are `useThingStore`, query options are `thingQuery` / `thingsQuery`, keys are `thingKeys`, and schemas are `thingSchema`.

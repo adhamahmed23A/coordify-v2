@@ -21,18 +21,27 @@
    - Props typed with an explicit `type <Name>Props`. Extend the primitive's props when wrapping one.
    - Variants with `cva`. Classes merged with `cn()`, and the caller's `className` applied last.
    - Interactive elements get `data-slot` attributes, following shadcn's convention.
-4. **Cover every state** from the [state matrix](design-system.md#9-focus-and-interaction-states-d19): hover, active, focus-visible, disabled, invalid and loading.
-5. **Accessibility:** use semantic elements, label every control, make sure everything works with a keyboard, and never use color as the only signal.
-6. **Add a story** for `shared/*` components and key presentational feature components, covering both themes. Add a test when the component has logic.
+4. **Put the component's content in one object at the top of its file** (A23):
+   - Name it `<COMPONENT>_CONTENT` (e.g. `BANNER_CONTENT`, `THEME_TOGGLE_CONTENT`), declared with `as const`, above the component in the same file. No separate constants files.
+   - It holds **everything a user reads or that points somewhere**: visible copy, URLs, aria-labels, screen-reader text, option lists. Class names stay in the JSX.
+   - The JSX reads from it (`{BANNER_CONTENT.message}`) and never hard-codes strings.
+   ```tsx
+   const BANNER_CONTENT = {
+     message: "This application is a demo. Follow the progress on",
+     link: { label: "GitHub", href: "https://github.com/…", newTabHint: "(opens in a new tab)" },
+     dismissLabel: "Dismiss banner",
+   } as const
+   ```
+5. **Cover every state** from the [state matrix](design-system.md#9-focus-and-interaction-states-d19): hover, active, focus-visible, disabled, invalid and loading.
+6. **Accessibility:** use semantic elements, label every control, make sure everything works with a keyboard, and never use color as the only signal.
+7. **Add a story** for `shared/*` components and key presentational feature components, covering both themes. Add a test when the component has logic.
 
 ## 3. Adding shadcn components
 
 1. Run `npx shadcn add <component>`. The output goes to `src/shared/ui/`, per `components.json`.
-2. Review the generated file:
-   - Change normal-text `text-sm` to `text-base`. Keep `text-sm` only where text is meant to be smaller (D24).
-   - Remove any `shadow-*` classes. Floating surfaces use `bg-popover` / `bg-surface-raised` with `border-border-strong` (D11, D15).
-   - Replace ring-based focus styles with the focus outline (D19).
-3. Never edit a primitive just to fit one feature. Wrap it, or add a variant.
+2. **Use it as it is.** Don't edit the generated file to match the design system. Tokens and the compatibility layer handle text size, shadows, focus, floating borders and overlays ([design-system.md § 15](design-system.md#15-shadcn-compatibility-layer-adr-0022), ADR-0022).
+3. Check it in both themes. If something doesn't match, fix it with a token or one documented rule in `src/shared/styles/shadcn-theme.css`, never by forking the component.
+4. Never edit a primitive just to fit one feature. Wrap it, or add a variant.
 
 ## 4. Organizing a feature
 
@@ -117,10 +126,11 @@ Rules:
 - **Colors:** use semantic utilities only (`bg-background`, `text-muted-foreground`, `border-border-strong`, `bg-primary`). **No raw hex or oklch values, and no Tailwind palette colors** (`bg-zinc-100`) in components.
 - **Status:** use the success, warning, info and destructive token pairs, always with an icon or label.
 - **Diagram and presence colors:** use the `--diagram-*` and `--presence-*` tokens only, through their helpers.
-- **Typography:** use the `text-*` scale. `text-base` is the default UI text. Don't use arbitrary font sizes (`text-[14px]`).
-- **Spacing:** use the Tailwind scale. Avoid arbitrary values; if one seems necessary, raise it as a token proposal.
+- **Typography:** use the `text-*` scale. `text-sm` and `text-base` are both the 15px UI size, and `text-caption` (13px) is for secondary text. Don't use arbitrary font sizes (`text-[14px]`).
+- **Spacing:** spacing between elements uses **only** the gap tokens: `gap-icon`, `gap-inline`, `gap-field`, `gap-stack`, `gap-group`, `gap-section` ([design-system.md § 5](design-system.md#gap-scale-d27)). No raw numbers like `gap-4`. Page edges use `px-page` / `py-page` (D28), never raw padding. Padding inside a component may use the Tailwind scale. Avoid arbitrary values; if one seems necessary, raise it as a token proposal.
 - **Radius:** use `rounded-lg` for controls and `rounded-xl` for cards and panels.
 - **Never use `shadow-*`** (D11).
+- **Icons:** use lucide only, and sizes from the icon scale only (`size-3`, `3.5`, `4`, `5`, `6`, `10`). Never set `strokeWidth` on an icon; the provider sets it. Icon-only buttons need an `aria-label` or `sr-only` text ([design-system.md § 14](design-system.md#14-icons-d25-adr-0021)).
 - **Motion:** use the duration and easing tokens. Every animation respects `motion-reduce:`.
 - **Dark mode:** never branch on the theme in JavaScript to choose colors. Tokens handle it.
 

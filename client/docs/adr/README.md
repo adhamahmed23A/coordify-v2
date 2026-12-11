@@ -23,5 +23,8 @@ Accepted ADRs are never edited in substance. To change a decision, write a new A
 | [0016](0016-testing-strategy.md) | Vitest + RTL, Playwright, Storybook with a11y addon | A22, T10 | Accepted 2026-12-11 |
 | [0017](0017-shadcn-base-ui-foundation.md) | Keep shadcn (base-nova) on Base UI | T8 | Accepted 2026-12-11 |
 | [0018](0018-color-tokens-warm-gray-indigo-flat.md) | Warm gray + indigo, near-black dark, flat, shadcn token names | D4–D6, D11, D15, D23 | Accepted 2026-12-11 |
-| [0019](0019-type-scale-15px.md) | 15px base by redefining the Tailwind type scale | D9, D24 | Accepted 2026-12-11 |
+| [0019](0019-type-scale-15px.md) | 15px base by redefining the Tailwind type scale | D9, D24 | Superseded by ADR-0022 |
 | [0020](0020-canvas-desktop-only.md) | Canvas editor and review are desktop-only (≥1024px) | R23, R25, D20 | Accepted 2026-12-11 |
+| [0021](0021-icon-system-lucide-defaults.md) | lucide icons with a constant 1.5px stroke, 16px default, fixed size scale | D25 | Accepted 2026-12-11 |
+| [0022](0022-shadcn-compatibility-layer.md) | shadcn compatibility layer: stock components used unedited | D24 rev., D11, D15, D19 | Accepted 2026-12-11 |
+| [0023](0023-glass-surfaces.md) | Glass surfaces (`bg-glass`, `text-on-glass`) for floating headers | D29 | Accepted 2026-12-11 |

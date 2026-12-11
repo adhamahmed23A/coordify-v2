@@ -1,0 +1,78 @@
+/*
+ * shadcn compatibility layer (ADR-0022)
+ *
+ * Makes stock shadcn (base-nova) components follow Coordify's design system
+ * WITHOUT editing them: add components with the CLI and use them as they are.
+ *
+ * Token-level parts live in globals.css:
+ *   - type scale remap: shadcn's text-sm = our 15px UI size (D24 rev.)
+ *   - shadow utilities removed from the theme, so shadow-* renders nothing (D11)
+ *   - light --destructive darkened so text-destructive on bg-destructive/10 passes AA
+ *
+ * The selector rules below use !important inside @layer base. For important
+ * declarations, earlier cascade layers win, so these beat utility classes
+ * (which live in the later "utilities" layer) without touching the components.
+ * Keep this file small: every rule must map to a design decision.
+ */
+
+@layer base {
+  /*
+   * Focus (D19): 2px outline + 2px offset on keyboard focus, and no ring halo
+   * (rings are box-shadows, D11). Overrides shadcn's
+   * `outline-none focus-visible:ring-3 focus-visible:ring-ring/50`.
+   * Excluded: menu items / options (their background highlight shows focus)
+   * and popup containers (they receive focus programmatically).
+   */
+  :focus-visible:not(
+      [role="menuitem"],
+      [role="menuitemcheckbox"],
+      [role="menuitemradio"],
+      [role="option"],
+      [role="menu"],
+      [role="listbox"],
+      [role="dialog"],
+      [role="alertdialog"],
+      [data-slot$="-content"]
+    ) {
+    outline: 2px solid var(--ring) !important;
+    outline-offset: 2px !important;
+    --tw-ring-shadow: 0 0 #0000 !important;
+  }
+
+  /* Invalid state: keep shadcn's red border, drop the ring halo (D11). */
+  [aria-invalid="true"] {
+    --tw-ring-shadow: 0 0 #0000 !important;
+  }
+
+  /*
+   * Floating surfaces (D15): shadcn draws their edge with
+   * `ring-1 ring-foreground/10`. Recolor it to --border-strong.
+   * Only elements that actually have a ring width are affected.
+   */
+  [data-slot$="-content"],
+  [data-slot$="-popup"] {
+    --tw-ring-color: var(--border-strong) !important;
+  }
+
+  /* Sheets and drawers use a real border instead of a ring. */
+  [data-slot="sheet-content"],
+  [data-slot="drawer-content"] {
+    border-color: var(--border-strong) !important;
+  }
+
+  /* Cards are not floating: their ring uses the default border color. */
+  [data-slot="card"] {
+    --tw-ring-color: var(--border) !important;
+  }
+
+  /*
+   * Backdrops: without shadows, a dialog stands apart by dimming the page
+   * (design-system.md § 6). Overrides shadcn's bg-black/10.
+   */
+  [data-slot$="-overlay"] {
+    background-color: oklch(0 0 0 / 50%) !important;
+  }
+  .dark [data-slot$="-overlay"] {
+    background-color: oklch(0 0 0 / 60%) !important;
+  }
+}

@@ -24,3 +24,4 @@ It gives full ownership of the components, accessible behavior, and an easy fit 
 
 ## Trade-offs and consequences
 - Each component added through the CLI needs review: `text-sm`→`text-base`, shadows removed, focus outline applied.
+- **Amended by ADR-0022:** this per-component review is no longer needed. Stock components are used unedited, and tokens plus `shadcn-theme.css` handle the adaptation.
