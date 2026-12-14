@@ -25,12 +25,12 @@ const MOBILE_NAV_CONTENT = {
   links: [
     { label: "Features", href: "#features" },
     { label: "How it works", href: "#how-it-works" },
-    { label: "Collaboration", href: "#collaboration" },
+    { label: "Workspace", href: "#workspace" },
     { label: "Pricing", href: "#pricing" },
   ],
   buttons: [
-    { label: "Sign in", href: "/sign-in", variant: "ghost" },
-    { label: "Get started now", href: "/sign-up", variant: "default" },
+    { label: "Sign in", href: "/auth/sign-in", variant: "ghost" },
+    { label: "Get started now", href: "/auth/sign-up", variant: "default" },
   ],
 } as const
 
@@ -50,7 +50,9 @@ export function MobileNav() {
         </SheetTrigger>
         <SheetContent showCloseButton={false} side="top">
           <SheetHeader className="h-navbar flex-row justify-between items-center px-page py-0">
-            <Logo />
+           <Link href={'#'} onClick={close}>
+<Logo />
+</Link>
             <SheetTitle className="sr-only">{title}</SheetTitle>
             <SheetClose render={<Button variant="ghost" size="icon" aria-label={closeLabel} />}>
               <X />

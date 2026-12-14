@@ -12,9 +12,10 @@
  */
 
 /*
- * Type scale (D9, D24 rev. by ADR-0022): 15px UI text.
- * text-sm AND text-base are both 15px, so stock shadcn components (which use
- * text-sm, and `text-base md:text-sm` on inputs) render at our size unedited.
+ * Type scale (D9, D24 rev. by ADR-0022, D31 / ADR-0025): 15px UI text, 16px body.
+ * text-sm is 15px, so stock shadcn components (which use text-sm) render at our
+ * UI size unedited. text-base is 16px body copy; inputs (`text-base md:text-sm`)
+ * are 16px on phones (no iOS focus zoom) and 15px from md.
  * text-caption (13px) is the secondary/small text step.
  */
 @theme {
@@ -24,8 +25,8 @@
   --text-caption--line-height: 1.125rem;
   --text-sm: 0.9375rem;
   --text-sm--line-height: 1.375rem;
-  --text-base: 0.9375rem;
-  --text-base--line-height: 1.375rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
   --text-lg: 1.0625rem;
   --text-lg--line-height: 1.5rem;
   --text-xl: 1.25rem;
@@ -34,8 +35,29 @@
   --text-2xl--line-height: 2rem;
   --text-3xl: 1.875rem;
   --text-3xl--line-height: 2.25rem;
+  /* Display sizes: landing hero heading only (ADR-0025 amendment) */
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: 2.75rem;
+  --text-5xl: 3rem;
+  --text-5xl--line-height: 3.5rem;
+
+  /* Headings 20px and up (design-system § 4.1) */
+  --tracking-tight: -0.01em;
 
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Typing caret (Magic UI TypingAnimation, ADR-0030): `animate-blink-cursor` */
+  --animate-blink-cursor: blink-cursor 1.2s step-end infinite;
+  @keyframes blink-cursor {
+    0%,
+    49% {
+      opacity: 1;
+    }
+    50%,
+    100% {
+      opacity: 0;
+    }
+  }
 
   /* Flat UI (D11): no shadow utilities exist, so shadcn's shadow-* classes render nothing */
   --shadow-*: initial;
@@ -87,6 +109,18 @@
   --color-info-foreground: var(--info-foreground);
   --color-info-subtle: var(--info-subtle);
   --color-info-subtle-foreground: var(--info-subtle-foreground);
+
+  /* Presence (D18): collaborator cursors, selection outlines, avatar rings */
+  --color-presence-1: var(--presence-1);
+  --color-presence-2: var(--presence-2);
+  --color-presence-3: var(--presence-3);
+  --color-presence-4: var(--presence-4);
+  --color-presence-5: var(--presence-5);
+  --color-presence-6: var(--presence-6);
+  --color-presence-7: var(--presence-7);
+  --color-presence-8: var(--presence-8);
+  --color-presence-9: var(--presence-9);
+  --color-presence-10: var(--presence-10);
 
   /* Charts (shadcn defaults, unused for now) */
   --color-chart-1: var(--chart-1);
@@ -145,6 +179,36 @@
 }
 @utility py-page {
   padding-block: var(--page-padding-y);
+}
+
+/*
+ * Shared patterns (ADR-0032): class combinations repeated in more than one
+ * feature get one name here. A combination repeated inside one feature only
+ * goes in that feature's styles.css. One-off styles stay in the JSX.
+ * They are utilities, so they take variants and work inside @apply.
+ */
+
+/* A page or section heading: 24px semibold (design-system § 4.1). Used by: landing section headings, auth page titles */
+@utility type-title {
+  @apply text-2xl font-semibold tracking-tight text-balance;
+}
+
+/*
+ * Page scrollbar (ADR-0033): OverlayScrollbars theme, set by PageScrollbars.
+ * A pill thumb floating over the content, in the theme's scrollbar color,
+ * stepping up on hover and while dragged. No track fill.
+ */
+.os-theme-coordify {
+  box-sizing: border-box;
+  --os-size: 10px;
+  --os-padding-perpendicular: 2px;
+  --os-padding-axis: 2px;
+  --os-track-border-radius: 9999px;
+  --os-handle-border-radius: 9999px;
+  --os-handle-interactive-area-offset: 4px;
+  --os-handle-bg: var(--scrollbar-thumb);
+  --os-handle-bg-hover: color-mix(in oklch, var(--muted-foreground) 60%, var(--background));
+  --os-handle-bg-active: color-mix(in oklch, var(--muted-foreground) 75%, var(--background));
 }
 
 /*
@@ -209,10 +273,11 @@
 :root {
   --radius: 0.5rem;
 
-  /* Motion (D12) — use as duration-(--duration-fast) */
-  --duration-fast: 120ms;
-  --duration-base: 180ms;
-  --duration-slow: 240ms;
+  /* Motion (D12, revised 2026-12-12) — use as duration-(--duration-fast).
+     Mirrored for Motion in src/shared/lib/motion.ts: change both together */
+  --duration-fast: 220ms;
+  --duration-base: 280ms;
+  --duration-slow: 340ms;
 
   /* Icons (D25): default icon size, the single knob for icons without a size-* class */
   --icon-size: 1rem;
@@ -249,9 +314,17 @@
     transparent
   ); /* border-glass-edge */
 
+  /*
+   * Scrollbars: native controls follow the theme (color-scheme), and the thumb
+   * is a quiet warm gray between the page and muted text, in both themes
+   */
+  color-scheme: light;
+  --scrollbar-thumb: color-mix(in oklch, var(--muted-foreground) 45%, var(--background));
+
   --background: oklch(0.985 0.002 75);
   --foreground: oklch(0.216 0.006 56);
-  --card: oklch(1 0 0);
+  /* The page color (owner, 2026-12-12): cards separate by their border only (D11) */
+  --card: var(--background);
   --card-foreground: oklch(0.216 0.006 56);
   --surface-raised: oklch(1 0 0);
   --popover: oklch(1 0 0);
@@ -288,13 +361,29 @@
   --info-subtle: oklch(0.96 0.025 235);
   --info-subtle-foreground: oklch(0.47 0.12 240);
 
+  /*
+   * Presence palette (D18, design-system § 3.4). The same in both themes, so it
+   * is only declared here. White label text passes 4.5:1 on every hue
+   * (4.95–5.98:1), and each hue is ≥3.3:1 against both page backgrounds.
+   */
+  --presence-1: oklch(0.55 0.17 25); /* red */
+  --presence-2: oklch(0.55 0.15 50); /* orange */
+  --presence-3: oklch(0.52 0.12 75); /* amber */
+  --presence-4: oklch(0.52 0.14 145); /* green */
+  --presence-5: oklch(0.52 0.1 185); /* teal */
+  --presence-6: oklch(0.53 0.11 215); /* cyan */
+  --presence-7: oklch(0.52 0.16 255); /* blue */
+  --presence-8: oklch(0.52 0.17 305); /* purple */
+  --presence-9: oklch(0.54 0.19 340); /* magenta */
+  --presence-10: oklch(0.56 0.18 0); /* pink */
+
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
 
-  --sidebar: oklch(1 0 0);
+  --sidebar: var(--card); /* mirrors --card */
   --sidebar-foreground: oklch(0.216 0.006 56);
   --sidebar-primary: oklch(0.54 0.19 279);
   --sidebar-primary-foreground: oklch(1 0 0);
@@ -328,9 +417,13 @@
 
 /* Dark theme (default) — warm near-black (D3, D6) */
 .dark {
+  color-scheme: dark;
+  --scrollbar-thumb: color-mix(in oklch, var(--muted-foreground) 35%, var(--background));
+
   --background: oklch(0.145 0.004 49);
   --foreground: oklch(0.97 0.001 106);
-  --card: oklch(0.18 0.005 50);
+  /* The page color (owner, 2026-12-12): cards separate by their border only (D11) */
+  --card: var(--background);
   --card-foreground: oklch(0.97 0.001 106);
   --surface-raised: oklch(0.225 0.006 56);
   --popover: oklch(0.225 0.006 56);
@@ -367,7 +460,7 @@
   --info-subtle: oklch(0.24 0.05 240);
   --info-subtle-foreground: oklch(0.82 0.09 235);
 
-  --sidebar: oklch(0.18 0.005 50);
+  --sidebar: var(--card); /* mirrors --card */
   --sidebar-foreground: oklch(0.97 0.001 106);
   --sidebar-primary: oklch(0.68 0.15 279);
   --sidebar-primary-foreground: oklch(0.145 0.004 49);
@@ -383,6 +476,18 @@
   }
   html {
     @apply font-sans;
+    /* Smooth in-page scrolling (anchor links). Route changes still jump: data-scroll-behavior on <html>. Off under reduced motion (below) */
+    scroll-behavior: smooth;
+    /*
+     * Inner scroll containers keep native scrollbars, thin and in the theme's
+     * thumb color (inherited). The page's own scrollbar is an overlay (below)
+     */
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  /* scrollbar-width isn't inherited, hence *: no arrow buttons, a narrow track */
+  * {
+    scrollbar-width: thin;
   }
   body {
     @apply bg-background text-foreground;
@@ -398,8 +503,15 @@
     height: var(--icon-size);
   }
 
-  /* Focus (D19) is defined in shadcn-theme.css so it also overrides component classes */
+  /* Line art (D22): every shape inside <LineArt> keeps a 1.5px stroke at any drawn size */
+  .line-art * {
+    vector-effect: non-scaling-stroke;
+  }
 
+  /* Focus (D19) is defined in shadcn-theme.css so it also overrides component classes */
+  .flex-column {
+    @apply flex flex-col items-center justify-center;
+  }
   /* Reduced motion (D12): switch off movement */
   @media (prefers-reduced-motion: reduce) {
     *,

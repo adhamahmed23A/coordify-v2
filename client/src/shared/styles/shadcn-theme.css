@@ -39,6 +39,50 @@
     --tw-ring-shadow: 0 0 #0000 !important;
   }
 
+  /*
+   * Text fields (D19): the focus outline hugs the field. It covers the 1px
+   * border (offset -1px) instead of floating 2px outside it, so a focused
+   * field has one 2px indigo edge, not a border, a gap and a second ring.
+   * Input groups draw it around the whole group (icon, input and buttons),
+   * never on the inner input, and never show a ring halo (focus or invalid).
+   * The outline color is set at rest so transition-colors can't fade it in
+   * from the text color. Must come after the global focus rule above (same specificity).
+   */
+  [data-slot="input"],
+  [data-slot="textarea"],
+  [data-slot="input-group"] {
+    outline-color: var(--ring);
+  }
+  [data-slot="input"]:focus-visible,
+  [data-slot="textarea"]:focus-visible,
+  [data-slot="input-group"]:has([data-slot="input-group-control"]:focus-visible) {
+    outline: 2px solid var(--ring) !important;
+    outline-offset: -1px !important;
+  }
+  [data-slot="input-group-control"]:focus-visible {
+    outline: none !important;
+  }
+  [data-slot="input-group"] {
+    --tw-ring-shadow: 0 0 #0000 !important;
+  }
+
+  /*
+   * OTP input (D19, D11): the active slot gets the same hugging outline as a
+   * text field, and no ring halo (focus or invalid) on slots or the group.
+   * The real input under the slots never shows its own outline.
+   */
+  [data-slot="input-otp-slot"][data-active="true"] {
+    outline: 2px solid var(--ring) !important;
+    outline-offset: -1px !important;
+  }
+  [data-slot="input-otp-slot"],
+  [data-slot="input-otp-group"] {
+    --tw-ring-shadow: 0 0 #0000 !important;
+  }
+  [data-input-otp]:focus-visible {
+    outline: none !important;
+  }
+
   /* Invalid state: keep shadcn's red border, drop the ring halo (D11). */
   [aria-invalid="true"] {
     --tw-ring-shadow: 0 0 #0000 !important;
