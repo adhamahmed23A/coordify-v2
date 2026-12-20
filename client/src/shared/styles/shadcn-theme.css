@@ -1,0 +1,122 @@
+/*
+ * shadcn compatibility layer (ADR-0022)
+ *
+ * Makes stock shadcn (base-nova) components follow Coordify's design system
+ * WITHOUT editing them: add components with the CLI and use them as they are.
+ *
+ * Token-level parts live in globals.css:
+ *   - type scale remap: shadcn's text-sm = our 15px UI size (D24 rev.)
+ *   - shadow utilities removed from the theme, so shadow-* renders nothing (D11)
+ *   - light --destructive darkened so text-destructive on bg-destructive/10 passes AA
+ *
+ * The selector rules below use !important inside @layer base. For important
+ * declarations, earlier cascade layers win, so these beat utility classes
+ * (which live in the later "utilities" layer) without touching the components.
+ * Keep this file small: every rule must map to a design decision.
+ */
+
+@layer base {
+  /*
+   * Focus (D19): 2px outline + 2px offset on keyboard focus, and no ring halo
+   * (rings are box-shadows, D11). Overrides shadcn's
+   * `outline-none focus-visible:ring-3 focus-visible:ring-ring/50`.
+   * Excluded: menu items / options (their background highlight shows focus)
+   * and popup containers (they receive focus programmatically).
+   */
+  :focus-visible:not(
+      [role="menuitem"],
+      [role="menuitemcheckbox"],
+      [role="menuitemradio"],
+      [role="option"],
+      [role="menu"],
+      [role="listbox"],
+      [role="dialog"],
+      [role="alertdialog"],
+      [data-slot$="-content"]
+    ) {
+    outline: 2px solid var(--ring) !important;
+    outline-offset: 2px !important;
+    --tw-ring-shadow: 0 0 #0000 !important;
+  }
+
+  /*
+   * Text fields (D19): the focus outline hugs the field. It covers the 1px
+   * border (offset -1px) instead of floating 2px outside it, so a focused
+   * field has one 2px indigo edge, not a border, a gap and a second ring.
+   * Input groups draw it around the whole group (icon, input and buttons),
+   * never on the inner input, and never show a ring halo (focus or invalid).
+   * The outline color is set at rest so transition-colors can't fade it in
+   * from the text color. Must come after the global focus rule above (same specificity).
+   */
+  [data-slot="input"],
+  [data-slot="textarea"],
+  [data-slot="input-group"] {
+    outline-color: var(--ring);
+  }
+  [data-slot="input"]:focus-visible,
+  [data-slot="textarea"]:focus-visible,
+  [data-slot="input-group"]:has([data-slot="input-group-control"]:focus-visible) {
+    outline: 2px solid var(--ring) !important;
+    outline-offset: -1px !important;
+  }
+  [data-slot="input-group-control"]:focus-visible {
+    outline: none !important;
+  }
+  [data-slot="input-group"] {
+    --tw-ring-shadow: 0 0 #0000 !important;
+  }
+
+  /*
+   * OTP input (D19, D11): the active slot gets the same hugging outline as a
+   * text field, and no ring halo (focus or invalid) on slots or the group.
+   * The real input under the slots never shows its own outline.
+   */
+  [data-slot="input-otp-slot"][data-active="true"] {
+    outline: 2px solid var(--ring) !important;
+    outline-offset: -1px !important;
+  }
+  [data-slot="input-otp-slot"],
+  [data-slot="input-otp-group"] {
+    --tw-ring-shadow: 0 0 #0000 !important;
+  }
+  [data-input-otp]:focus-visible {
+    outline: none !important;
+  }
+
+  /* Invalid state: keep shadcn's red border, drop the ring halo (D11). */
+  [aria-invalid="true"] {
+    --tw-ring-shadow: 0 0 #0000 !important;
+  }
+
+  /*
+   * Floating surfaces (D15): shadcn draws their edge with
+   * `ring-1 ring-foreground/10`. Recolor it to --border-strong.
+   * Only elements that actually have a ring width are affected.
+   */
+  [data-slot$="-content"],
+  [data-slot$="-popup"] {
+    --tw-ring-color: var(--border-strong) !important;
+  }
+
+  /* Sheets and drawers use a real border instead of a ring. */
+  [data-slot="sheet-content"],
+  [data-slot="drawer-content"] {
+    border-color: var(--border-strong) !important;
+  }
+
+  /* Cards are not floating: their ring uses the default border color. */
+  [data-slot="card"] {
+    --tw-ring-color: var(--border) !important;
+  }
+
+  /*
+   * Backdrops: without shadows, a dialog stands apart by dimming the page
+   * (design-system.md § 6). Overrides shadcn's bg-black/10.
+   */
+  [data-slot$="-overlay"] {
+    background-color: oklch(0 0 0 / 50%) !important;
+  }
+  .dark [data-slot$="-overlay"] {
+    background-color: oklch(0 0 0 / 60%) !important;
+  }
+}

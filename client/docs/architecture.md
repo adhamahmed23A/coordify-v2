@@ -63,35 +63,43 @@ src/app/
 ├─ (marketing)/
 │  └─ page.tsx                     /                                public landing (R18)
 ├─ (auth)/
-│  ├─ layout.tsx                   centered card layout; redirects signed-in users to /projects
+│  ├─ layout.tsx                   centered card layout; redirects signed-in users to /home
 │  ├─ sign-in/page.tsx             /sign-in
 │  ├─ sign-up/page.tsx             /sign-up
 │  └─ invite/[token]/page.tsx      /invite/:token                   accept invite (J1)
 ├─ (workspace)/
-│  ├─ layout.tsx                   session check + sidebar shell (D13)
+│  ├─ layout.tsx                   session check + app shell: sidebar and top bar (D13, ADR-0036)
 │  ├─ error.tsx · loading.tsx
+│  ├─ home/page.tsx                /home            S1 dashboard, default after sign-in
+│  ├─ my-tasks/page.tsx            /my-tasks         S2 my tasks across projects (R27)
+│  ├─ my-reviews/page.tsx          /my-reviews       S3 reviews waiting on me
+│  ├─ insights/page.tsx            /insights         S4 my statistics (R29)
 │  ├─ projects/
-│  │  ├─ page.tsx                  /projects
+│  │  ├─ page.tsx                  /projects         S6
 │  │  └─ [projectId]/
 │  │     ├─ layout.tsx             loads project + my role; project role gate
-│  │     ├─ page.tsx               overview
-│  │     ├─ requirements/page.tsx  AI requirements chat        Requirements role (J2)
-│  │     ├─ diagrams/page.tsx      diagram list                 Engineer role
-│  │     ├─ reviews/page.tsx       versions + status
-│  │     ├─ chat/page.tsx          project chat
-│  │     └─ settings/page.tsx      members & roles              Owner/Admin
-│  ├─ notifications/page.tsx       /notifications
-│  └─ settings/page.tsx            /settings (account)
+│  │     ├─ page.tsx               S8 overview + S9 member panel (?member=)   (R29)
+│  │     ├─ requirements/page.tsx  S10 AI requirements chat     Requirements role writes (J2)
+│  │     ├─ diagrams/page.tsx      S11 diagram list             Engineer role
+│  │     ├─ reviews/page.tsx       S12 versions in review + status
+│  │     ├─ versions/page.tsx      S13 version history
+│  │     ├─ tasks/page.tsx         S14 project tasks            (R27)
+│  │     ├─ chat/page.tsx          S15 channels, threads, DMs   (R28)
+│  │     ├─ files/page.tsx         S16 project files
+│  │     └─ settings/page.tsx      S17 members & roles          Owner/Admin
+│  ├─ notifications/page.tsx       /notifications    S5 inbox
+│  └─ settings/page.tsx            /settings         S7 account
 └─ (canvas)/
    ├─ layout.tsx                   session check, full-bleed, DesktopOnlyGate (≥1024px)
    ├─ error.tsx
    └─ projects/[projectId]/
       ├─ layout.tsx                project role gate (shared helper with the workspace one)
-      ├─ diagrams/[diagramId]/page.tsx   live editor (J3)
-      └─ reviews/[versionId]/page.tsx    read-only snapshot + comments + approve (J4)
+      ├─ diagrams/[diagramId]/page.tsx   S18 live editor (J3)
+      └─ reviews/[versionId]/page.tsx    S19 read-only snapshot + comments + approve (J4)
 ```
 
 Route groups in parentheses don't appear in URLs. They exist only to give each area its own layout.
+Screen ids (S1–S19) and each screen's layout are in [app-layout.md](app-layout.md).
 
 ### Protection chain
 
@@ -103,7 +111,7 @@ Route groups in parentheses don't appear in URLs. They exist only to give each a
 | 4 | NestJS | Checks the session and role on every REST call, socket event and Yjs connection | **Authoritative** |
 
 **Role-based experiences (R6):** the sidebar and the project overview show only the sections that fit the user's role in that project.
-A Requirements user sees Requirements, Reviews and Chat. An Engineer sees Diagrams, Reviews, Requirements (read the transcript) and Chat. The Owner/Admin also sees Settings.
+Every role sees Overview, Requirements, Reviews, Versions, Tasks, Chat and Files. Engineers read the Requirements transcript; Requirements users write it. Only Engineers and the Owner/Admin see Diagrams, and only the Owner/Admin sees Settings ([app-layout.md § 2.4](app-layout.md#24-what-each-role-sees-r6-r15-r16), ADR-0036).
 
 ## 5. Layout hierarchy
 
@@ -112,7 +120,7 @@ A Requirements user sees Requirements, Reviews and Chat. An Engineer sees Diagra
 | Root | Geist fonts, `src/shared/styles/globals.css`, `AppProviders` (theme, Query, nuqs), toaster |
 | (marketing) | Minimal public header and footer |
 | (auth) | Centered card, logo |
-| (workspace) | Session check, `RealtimeProvider` (Socket.IO), collapsible sidebar, top bar (breadcrumbs, presence avatars, notification bell) |
+| (workspace) | Session check, `RealtimeProvider` (Socket.IO), the app shell from [app-layout.md](app-layout.md): collapsible sidebar (global screens, project list with each project's sub-menu), top bar (breadcrumb, ⌘K command menu, presence avatars, Share, + New, notification bell, avatar menu) |
 | (workspace) `[projectId]` | Project context (project, my role), joins the project's socket room |
 | (canvas) | Session check, `RealtimeProvider`, full-bleed area, `DesktopOnlyGate` |
 | (canvas) `[projectId]` | Project context and role gate. The page creates the Yjs provider for the diagram |
@@ -225,7 +233,7 @@ Coordify uses two separate real-time connections, each with a single job.
 
 - **Topology:** the frontend is at `app.<domain>` and NestJS at `api.<domain>`. Better Auth's session cookie is scoped to the **parent domain** (`.<domain>`) with `HttpOnly`, `Secure` and `SameSite=Lax`. It therefore reaches NestJS from the browser over REST and WebSockets, and the Next server receives it on page requests.
 - **Development:** `localhost:3000` (Next) and `localhost:4000` (Nest, for example). Cookies ignore ports, so the session is shared without extra configuration. CORS on NestJS allows the app origin with credentials.
-- **Sign-in and sign-up:** forms call Better Auth's endpoints on NestJS (through the Better Auth client or the typed client), then navigate with `router.replace(next ?? "/projects")`.
+- **Sign-in and sign-up:** forms call Better Auth's endpoints on NestJS (through the Better Auth client or the typed client), then navigate with `router.replace(next ?? "/home")` (ADR-0036).
 - **Reading the session on the server:** `features/auth/server/get-current-user.ts` (`server-only`) calls `/me` with the forwarded cookie and returns a **narrow** user `{ id, name, email, image }`. It is wrapped in React `cache()` so it runs once per request.
 - **In the browser:** a `useCurrentUser()` query reads the same data. Signing out clears the Query cache, disconnects the sockets, and redirects.
 - **Unauthorized responses:** see § 12.
@@ -311,6 +319,7 @@ Rules: test behavior, not implementation details. Query elements by role and lab
 ## 17. Code conventions
 
 - **File names** are kebab-case everywhere, e.g. `project-card.tsx`, `use-project.ts` (A20).
+- **Component content** (A23): each component keeps its copy, links, labels and option lists in a `<COMPONENT>_CONTENT` object (`as const`) at the top of its own file. Never hard-code strings in JSX, and don't create separate constants files.
 - Use **named exports** only (Proposed). Default exports are allowed only where Next requires them (pages, layouts and other route files).
 - **Imports** use the `@/` alias for cross-directory imports and relative imports only within the same folder. Boundaries are enforced by ESLint (A19, open item O7).
 - **Naming:** components are `PascalCase`, hooks are `useThing`, Zustand stores are `useThingStore`, query options are `thingQuery` / `thingsQuery`, keys are `thingKeys`, and schemas are `thingSchema`.

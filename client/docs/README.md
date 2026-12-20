@@ -8,7 +8,8 @@ If code and docs disagree, the docs win until a new ADR changes them.
 
 | Document | What it answers |
 |---|---|
-| [product-context.md](product-context.md) | What Coordify is, who uses it, the journeys and screens. Requirement ids: R1–R25 |
+| [product-context.md](product-context.md) | What Coordify is, who uses it, the journeys and screens. Requirement ids: R1–R29 |
+| [app-layout.md](app-layout.md) | The signed-in app's shell (sidebar, top bar) and every page in it: contents, roles, routes (ADR-0036) |
 | [design-system.md](design-system.md) | Visual identity, tokens, typography, motion, component specs and states, accessibility |
 | [architecture.md](architecture.md) | How the app is built: data flow, routing, state, real-time, auth, AI, errors, testing |
 | [folder-structure.md](folder-structure.md) | Where code goes, what each directory owns, and the import rules |
@@ -52,10 +53,11 @@ Those are marked **Proposed** in the text and become final with Gate 5 approval.
 | # | Item | Notes |
 |---|---|---|
 | O1 | Diagram element types, and which palette slot each one gets | Needed before the canvas node library is built ([design-system.md § Diagram palette](design-system.md#33-diagram-palette-d7)) |
-| O2 | Final oklch values | Core and status tokens checked 2026-12-11. All text pairs pass AA after small light-mode adjustments (muted-foreground, solid success and info). Input borders were darkened to ≥3:1 (WCAG 1.4.11). Still open: diagram and presence palettes, which are checked when they're implemented |
+| O2 | Final oklch values | Core and status tokens checked 2026-12-11. All text pairs pass AA after small light-mode adjustments (muted-foreground, solid success and info). Input borders were darkened to ≥3:1 (WCAG 1.4.11). Presence palette implemented and checked 2026-12-12 (white labels 4.95–5.98:1). Still open: the diagram palette, checked when it's implemented |
 | O3 | Deployment target | T5: keep the architecture host-agnostic (Vercel or self-hosted Docker) |
 | O4 | Yjs server flavor (Hocuspocus or y-websocket) | The backend decides; the frontend provider follows |
 | O5 | NestJS must stream the AI SDK UI message format | Backend requirement from A12 / ADR-0011 |
 | O6 | Toast library | Placement is decided (bottom-right). The library is not; shadcn's default is Sonner |
 | O7 | ESLint mechanism for import boundaries | The rule is decided (A19); the plugin or config is chosen at implementation |
 | O8 | Repo fixes I1–I4 | Scheduled for the start of implementation (T11). See [architecture.md § Known repo issues](architecture.md#known-repo-issues) |
+| O9 | Chart library | Needed before Home, Insights and Project overview are built ([app-layout.md](app-layout.md) S1, S4, S8, ADR-0036). A new dependency, so it needs approval |

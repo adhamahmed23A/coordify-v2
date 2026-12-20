@@ -24,6 +24,7 @@ Both groups collaborate in real time, with AI assistance on both sides.
 - **R12** Non-technical users enter requirements through a **conversational AI chat**.
 - **R24** The requirements **are the chat transcript itself**. There is no separate structured summary, and engineers read the conversation.
 - **R22** Engineer-side AI can draft a diagram from the requirements, make inline suggestions, review the design, and explain it in plain language for non-technical users.
+- **R26** In the requirements chat, users can **attach files** (briefs, specs, screenshots) as context. The AI reads them, and the files stay in the transcript, so engineers see them too (owner, 2026-12-12).
 
 ### Review and approval
 - **R13** Engineers submit a design. Non-technical users review it and comment.
@@ -38,6 +39,9 @@ Both groups collaborate in real time, with AI assistance on both sides.
 ### Collaboration
 - **R4** Real-time is core: live data updates, presence, co-editing, and chat/notifications.
 - **R17** Human communication happens through canvas comments, project chat, in-app notifications and email notifications.
+- **R27** Each project has a **task list**. Any member can create and assign tasks to members of that project (title, assignee, status, due date, priority). A task can link to a diagram element, review comment, version or message. AI can suggest tasks (from review feedback and requirement gaps), and a person must accept them. Every user also sees **their own tasks across all projects** (owner, 2026-12-14).
+- **R28** Project chat has **channels** (`#general` for everyone, more added by Owner/Admin), **threads**, and **direct messages** between members of the same project. This extends R17 without changing it (owner, 2026-12-14). Screen: [app-layout.md S15](app-layout.md#s15--chat-projectsidchat-r17-r28).
+- **R29** **Statistics:** a personal dashboard (Home, Insights) across the user's projects, and per-project stats with the members taking part and each member's activity and tasks. Screens: [app-layout.md](app-layout.md) S1, S4, S8, S9. How the numbers are calculated is a backend decision (owner, 2026-12-14).
 
 ### Platform and quality
 - **R3** Desktop-first, responsive down to tablet and phone.
@@ -63,6 +67,9 @@ Project chat and in-app and email notifications are available throughout.
 Landing · Sign in · Sign up · Accept invite · Projects list · Project overview · Requirements AI chat · Diagram list ·
 Diagram canvas editor · Reviews list · Review view · Version history · Project chat · Notifications inbox ·
 Project settings & members · Account settings
+
+Added 2026-12-14 (ADR-0036): Home · My tasks · My reviews · Insights · Project tasks (R27) · Member panel · Files.
+Each screen's layout is in [app-layout.md](app-layout.md) (S1–S19).
 
 ## Edge cases the design must handle
 

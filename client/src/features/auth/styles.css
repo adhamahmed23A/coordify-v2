@@ -1,0 +1,79 @@
+/*
+ * Auth feature styles (ADR-0032): class combinations repeated more than once
+ * inside the auth feature. One-off styles stay in the JSX; combinations shared
+ * with other features live in globals.css. Loaded by app/auth/layout.tsx.
+ *
+ * These rules are unlayered, so they beat the utility classes inside stock
+ * shadcn components (e.g. Card's ring-1, CardTitle's text-base) without
+ * tailwind-merge. The flip side: a utility passed next to one of these classes
+ * can't override a property the class sets. Change it here instead.
+ */
+@reference "../../shared/styles/globals.css";
+
+/* ── The page card (sign-in and sign-up): borderless, no padding, its parts spaced by gap-group ── */
+
+.auth-card {
+  @apply w-full gap-group py-0 ring-0 sm:max-w-sm;
+  --card-spacing: 0px;
+}
+
+.auth-card-header {
+  @apply text-center;
+}
+
+.auth-card-title {
+  @apply type-title;
+}
+
+/* The link to the other auth page: "Already have an account? Sign in" */
+.auth-card-footer {
+  @apply justify-center gap-icon border-t-0 bg-transparent text-muted-foreground;
+}
+
+.auth-switch-link {
+  @apply font-medium text-primary underline-offset-4 hover:underline;
+}
+
+/*
+ * Two buttons side by side from sm, stacked on phones. Grid cells stretch the
+ * buttons, so their edges line up with the inputs. Used by: the social buttons,
+ * the auth 404's actions
+ */
+.auth-button-pair {
+  @apply grid w-full gap-inline sm:grid-cols-2;
+}
+
+/*
+ * Grainient settings (ADR-0031): auth-grainient.tsx reads these tokens, and
+ * reads them again when the theme changes, so tune the look in this block.
+ * - Colors: any CSS color, color-mix() included. The browser resolves them
+ *   before Grainient gets them. The ramp runs from the page color to --primary,
+ *   so the panel stays in the indigo accent (D4) and meets the page softly
+ * - Calm: slow drift, light grain, the cursor stirs it gently, no click swirl
+ */
+.auth-grainient {
+  /* Light theme: from the page color up to full --primary */
+  --grainient-color-1: var(--background);
+  --grainient-color-2: color-mix(in oklch, var(--primary) 12%, var(--background));
+  --grainient-color-3: color-mix(in oklch, var(--primary) 32%, var(--background));
+  --grainient-color-4: color-mix(in oklch, var(--primary) 65%, var(--background));
+  --grainient-color-5: var(--primary);
+
+  --grainient-angle: 135; /* degrees: dark at the top left, brightest at the bottom right */
+  --grainient-speed: 0.5;
+  --grainient-flow: 0.8;
+  --grainient-silk: 0.35;
+  --grainient-grain: 0.06;
+  --grainient-stir: 0.6;
+  --grainient-saturation: 1;
+  --grainient-dpr: 1;
+}
+
+/* Dark theme: from the near-black page color into indigo, with a pale indigo highlight */
+.dark .auth-grainient {
+  --grainient-color-1: var(--background);
+  --grainient-color-2: color-mix(in oklch, var(--primary) 18%, var(--background));
+  --grainient-color-3: color-mix(in oklch, var(--primary) 45%, var(--background));
+  --grainient-color-4: var(--primary);
+  --grainient-color-5: color-mix(in oklch, var(--primary) 55%, white);
+}

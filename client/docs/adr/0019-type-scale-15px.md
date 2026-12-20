@@ -1,6 +1,6 @@
 # ADR-0019: 15px base by redefining the Tailwind type scale
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0022
 - **Date:** 2026-12-11
 - **Decision ids:** D9, D24
 
