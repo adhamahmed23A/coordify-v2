@@ -1,0 +1,31 @@
+# Build from the repo root, because the pnpm lockfile lives there:
+#   docker build -f server/Dockerfile.prod -t coordify-server .
+
+# Stage 1: install, build, and collect the server's production files
+FROM node:26-alpine AS build
+RUN npm install -g pnpm@12.23.0
+WORKDIR /repo
+
+# Manifests first, so the install layer is cached until dependencies change
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY server/package.json server/
+RUN pnpm install --frozen-lockfile --filter server...
+
+COPY server server
+RUN pnpm --filter server build
+# A standalone copy of the server with only production dependencies
+RUN pnpm --filter server deploy --prod /out
+
+# Stage 2: run it
+FROM node:26-alpine AS production
+WORKDIR /app
+ENV NODE_ENV=production
+
+COPY --from=build /out/package.json ./
+COPY --from=build /out/node_modules ./node_modules
+COPY --from=build /repo/server/dist ./dist
+
+USER node
+EXPOSE 3000
+
+CMD ["node", "dist/main.js"]

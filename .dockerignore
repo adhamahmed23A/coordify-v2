@@ -1,0 +1,33 @@
+# Build context is the repo root (see server/Dockerfile.prod)
+
+# The server image doesn't need the client
+client
+
+# Dependencies (installed fresh inside the image)
+**/node_modules
+**/npm-debug.log
+
+# Environment variables & secrets
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+
+# Git, CI & IDE files
+.git
+.github
+**/.gitignore
+**/.vscode
+**/.idea
+**/.claude
+
+# Build outputs, caches & logs
+**/dist
+**/build
+**/coverage
+**/*.tsbuildinfo
+**/*.log
+
+# Docker files
+**/docker-compose*.yaml
+**/docker-compose*.yml

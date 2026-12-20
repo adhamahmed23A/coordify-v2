@@ -1,0 +1,740 @@
+/*
+ * Landing-only styles (ADR-0024, ADR-0032). Two kinds of rules live here:
+ * - Class combinations used more than once on the landing (each says where)
+ * - CSS that utilities can't express: token blocks read by components, masks,
+ *   keyframes, container queries, [data-*] state and nested selectors
+ * Single-use utility combinations stay in the JSX. @reference gives access to
+ * the tokens and utilities in globals.css without emitting Tailwind a second time.
+ */
+@reference "../../shared/styles/globals.css";
+
+/* The centered column (page wrapper, sections, hero copy) is the global .flex-column in globals.css */
+
+/* Secondary body copy (D31). Used by: the hero description, the feature card descriptions */
+.marketing-body {
+  @apply text-base text-pretty text-muted-foreground;
+}
+
+/*
+ * Silk background behind the hero (ADR-0028). Every setting is a token here:
+ * _components/hero-silk.tsx reads them, so tune the look in this block.
+ * - Faint: low opacity, a soft tint of --primary, very little glow
+ * - Fading: the mask clears the silk behind the hero copy (an ellipse around
+ *   the heading) and fades it out toward the bottom, so text stays on a calm
+ *   background
+ * - Size: it fills the hero section only (rendered inside it). The negative
+ *   insets reach over the page padding, so it runs edge to edge and starts
+ *   right under the header, and it ends at the hero's bottom edge
+ */
+.hero-silk {
+  @apply pointer-events-none absolute -z-10;
+  inset: calc(var(--page-padding-y) * -1) calc(var(--page-padding-x) * -1) 0;
+  color: var(--silk-color);
+  opacity: var(--silk-opacity);
+  -webkit-mask-image:
+    radial-gradient(
+      ellipse var(--silk-clear-x) var(--silk-clear-y) at 50% 36%,
+      transparent 25%,
+      black 100%
+    ),
+    linear-gradient(to bottom, black 35%, transparent 92%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(
+      ellipse var(--silk-clear-x) var(--silk-clear-y) at 50% 36%,
+      transparent 25%,
+      black 100%
+    ),
+    linear-gradient(to bottom, black 35%, transparent 92%);
+  mask-composite: intersect;
+
+  /* Clear area behind the copy: wide on phones, where the text spans the screen */
+  --silk-clear-x: 80%;
+  --silk-clear-y: 36%;
+
+  /* Light theme: Silk's light mode shades folds grey, so keep it pale and faint */
+  --silk-color: color-mix(in oklch, var(--primary) 22%, var(--background));
+  --silk-opacity: 0.32;
+  --silk-speed: 3;
+  --silk-scale: 1;
+  --silk-sheen: 0.3;
+  --silk-depth: 0.3;
+  --silk-glow: 0.08;
+  --silk-noise: 1;
+  --silk-fade: 0.3;
+  --silk-interaction: 0.5;
+  --silk-dpr: 1;
+
+  @media (width >= 48rem) {
+    --silk-clear-x: 42%;
+    --silk-clear-y: 34%;
+  }
+}
+
+.dark .hero-silk {
+  --silk-color: var(--primary);
+  --silk-opacity: 0.45;
+  --silk-depth: 0.5;
+}
+
+/*
+ * Shiny sweep on the announcement sentence (D12 exception, design-system § 8).
+ * The text is painted by a gradient clipped to the glyphs: --foreground at both
+ * ends (full contrast on glass), with a softer band in the middle that slides
+ * left to right in the first 40% of a 4s loop, then rests.
+ * Under prefers-reduced-motion the global rule stops it on a fully readable frame.
+ */
+.announcement-text {
+  color: transparent;
+  background-image: linear-gradient(
+    100deg,
+    var(--foreground) 40%,
+    color-mix(in oklch, var(--foreground), var(--background) 55%) 50%,
+    var(--foreground) 60%
+  );
+  background-size: 250% 100%;
+  background-position: 0% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: marketing-shine 4s var(--ease-out) 0.6s infinite;
+}
+
+@keyframes marketing-shine {
+  0% {
+    background-position: 100% 0;
+  }
+  40%,
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+/* The hero entrance is animated with Motion: see shared/components/animations/fade-up.tsx (ADR-0026) */
+
+/*
+ * Brand logo marquee under the hero (ADR-0027).
+ * Logos rest in muted-foreground and take their brand color on hover.
+ * LogoLoop reads --logoloop-gap / --logoloop-logoHeight; the component maps
+ * them to the tokens below, so sizes change here, per breakpoint.
+ * Brand colors are the brands' own (Simple Icons); monochrome brands use --foreground.
+ */
+.brands-marquee {
+  @apply w-full max-w-300 text-muted-foreground;
+  --marquee-gap: var(--gap-section);
+  --marquee-logo-height: 1.5rem;
+
+  --brand-vercel: var(--foreground);
+  --brand-stripe: #635bff;
+  --brand-linear: #5e6ad2;
+  --brand-notion: var(--foreground);
+  --brand-figma: #f24e1e;
+  --brand-github: var(--foreground);
+  --brand-shopify: #7ab55c;
+  --brand-airbnb: #ff5a5f;
+  --brand-spotify: #1db954;
+  --brand-miro: #ffd02f;
+
+  @media (width >= 64rem) {
+    --marquee-logo-height: 1.75rem;
+  }
+}
+
+/*
+ * Decorative art area. It sits straight on the card, with no frame of its own
+ * (owner, 2026-12-12); it only clips the art. Illustrations draw in
+ * currentColor, which starts at muted-foreground (D22).
+ * The height is a token so every card's art lines up across a row.
+ */
+.features-illustration {
+  @apply relative overflow-hidden text-muted-foreground;
+  height: var(--features-illustration-height);
+  /* Raised from 12 / 14rem (owner, 2026-12-12) so the illustrations have room to breathe */
+  --features-illustration-height: 15rem;
+
+  @media (width >= 64rem) {
+    --features-illustration-height: 18rem;
+  }
+}
+
+/*
+ * The shadcn Card inside a SpotlightSurface (ADR-0030): transparent and
+ * ring-less, because the surface draws the background and the border.
+ * Used by: the Features cards, the How it works screens (ScreenCard)
+ */
+.marketing-spotlight-card {
+  @apply bg-transparent ring-0;
+}
+
+/*
+ * The panels of the chat, upload and AI cards: shadcn Cards without their own
+ * frame (owner, 2026-12-12). No ring, no surface and no inner padding, so their
+ * content sits straight on the feature card, lined up with its title, filling
+ * the art area. Plain CSS outranks the Card's size="sm" spacing utility, which
+ * lives in a layer. Used by: the chat, upload and AI illustrations (Features)
+ * and every How it works illustration
+ */
+.marketing-frameless {
+  @apply h-full gap-stack bg-transparent py-0 ring-0;
+  --card-spacing: 0px;
+}
+
+/* A panel's content takes the height left under its header. Used by: chat and versions illustrations */
+.marketing-panel-content {
+  @apply min-h-0 flex-1;
+}
+
+/* The same, stacking its parts. Used by: upload and AI illustrations, every How it works illustration */
+.marketing-panel-content-stacked {
+  @apply flex min-h-0 flex-1 flex-col gap-stack;
+}
+
+/*
+ * Requirements chat card: messages sit at the bottom; older lines scroll off
+ * the top behind a short fade, like a chat. Between exchanges the messages fade
+ * out over --duration-base.
+ */
+.features-chat-messages {
+  @apply flex h-full flex-col justify-end gap-inline overflow-hidden;
+  transition: opacity var(--duration-base) var(--ease-out);
+  /* Older lines fade out at the top instead of being cut by a hard edge */
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black var(--features-chat-fade)
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black var(--features-chat-fade)
+  );
+  --features-chat-fade: 1.5rem;
+
+  &[data-fading] {
+    opacity: 0;
+  }
+}
+
+/* Message bubble. Used twice by the chat illustration (user and AI). The caller adds the user (bg-secondary) or AI (border) look */
+.features-chat-bubble {
+  @apply max-w-4/5 rounded-lg px-3 py-2;
+}
+
+/*
+ * The panel's mini diagram fills the space under the result. Its marks change
+ * with each mode through opacity and stroke color only (currentColor follows `color`).
+ * It is `relative` because Explain's AnimatedBeam svgs are laid over the marks (ADR-0030).
+ */
+.features-ai-diagram {
+  @apply relative min-h-0 w-full flex-1 text-muted-foreground;
+
+  & > svg:first-child > * {
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      color var(--duration-base) var(--ease-out);
+  }
+}
+
+/*
+ * Upload card: files attached to the requirements chat (R26). A dashed drop
+ * zone over the list of attached files. The zone takes the free height, so the
+ * panel fills the art area like the other cards' panels.
+ */
+
+/* The upload bar fills in 1.2s (the "upload" beat in upload-illustration.tsx is 1.3s). Used by: both file rows' bars */
+.features-upload-progress {
+  @apply w-full;
+
+  & [data-slot="progress-indicator"] {
+    transition: width 1.2s var(--ease-out);
+  }
+}
+
+/*
+ * Fades an element in when it mounts: the Draft redraw, the AI panel's context
+ * line and each new canvas round. Built on tw-animate-css's enter animation with
+ * the D12 tokens; fill-mode both keeps a delayed mark hidden until its turn.
+ * Used by: AI, canvas and upload illustrations (Features), every How it works illustration
+ */
+.marketing-appear {
+  @apply animate-in fade-in fill-mode-both duration-(--duration-base) ease-out;
+}
+
+/*
+ * Live canvas card: a static dot-grid canvas under a small diagram that two
+ * teammates edit. The diagram sits on a fixed 34rem × 15rem stage, scaled down
+ * in steps on narrower cards (container queries), like a zoomed-out canvas.
+ */
+.features-canvas {
+  @apply relative h-full;
+  container-type: inline-size;
+  /* Script timings: a teammate's cursor travel, a drag, and the live-change fade (design-system § 8) */
+  --canvas-drag: 600ms;
+  /* Read by the presence cursors (.marketing-cursor): slower glides here, and drags in step with the node */
+  --cursor-travel: 900ms;
+  --cursor-drag: var(--canvas-drag);
+  --canvas-live-change: 600ms;
+}
+
+/*
+ * The canvas grid, like a diagram tool's: 2px dots drawn by a repeating
+ * gradient, centered. The mask is an ellipse that ends exactly at each edge
+ * (closest-side), so the dots fade out on all four sides: the art has no frame.
+ * Static on purpose (owner, 2026-12-12): it replaced React Bits DotGrid, whose
+ * pointer physics fought the presence cursors.
+ * Used by: the live canvas card (Features), the design and review steps (How it works)
+ */
+.marketing-canvas-dots {
+  @apply pointer-events-none absolute inset-0;
+  /* Dots: one muted step above the background (no primary, D22), 16px apart */
+  --canvas-dot: color-mix(in oklch, var(--muted-foreground) 35%, var(--background));
+  --canvas-dot-gap: 1rem;
+  background-image: radial-gradient(circle, var(--canvas-dot) 1px, transparent 1.5px);
+  background-size: var(--canvas-dot-gap) var(--canvas-dot-gap);
+  background-position: center;
+  -webkit-mask-image: radial-gradient(ellipse closest-side at center, black 50%, transparent 100%);
+  mask-image: radial-gradient(ellipse closest-side at center, black 50%, transparent 100%);
+}
+
+.features-canvas-stage {
+  @apply absolute top-1/2 left-1/2 text-muted-foreground;
+  width: 34rem;
+  height: 15rem;
+  translate: -50% -50%;
+  scale: var(--canvas-zoom);
+  transition: opacity var(--duration-base) var(--ease-out);
+  --canvas-zoom: 0.6;
+
+  &[data-fading] {
+    opacity: 0;
+  }
+}
+
+@container (width >= 26rem) {
+  .features-canvas-stage {
+    --canvas-zoom: 0.75;
+  }
+}
+
+@container (width >= 31rem) {
+  .features-canvas-stage {
+    --canvas-zoom: 0.9;
+  }
+}
+
+/*
+ * Full size needs the 18rem art height (lg). Below lg the art is 15rem tall,
+ * the same as the stage, so a wide canvas (md, across both columns) stops at
+ * 0.85 to keep the cursors' name labels inside the art.
+ */
+@container (width >= 35rem) {
+  .features-canvas-stage {
+    --canvas-zoom: 0.85;
+
+    @media (width >= 64rem) {
+      --canvas-zoom: 1;
+    }
+  }
+}
+
+/* An edge: a 1.5px line in currentColor (line-art rules, D22). Used by: every edge of the canvas diagram */
+.features-canvas-edge {
+  @apply absolute;
+  border-color: currentColor;
+  border-style: solid;
+  transition:
+    scale var(--canvas-drag) var(--ease-out),
+    opacity var(--duration-base) var(--ease-out);
+
+  &[data-dashed] {
+    border-style: dashed;
+  }
+}
+
+/*
+ * Live-change highlight: primary at low opacity, fading out (design-system § 8).
+ * Its parent must be `relative`. Used by: the canvas card (Features), the
+ * setup, design and review steps (How it works)
+ */
+.marketing-live {
+  @apply pointer-events-none absolute inset-0 bg-primary/12;
+  animation: marketing-live var(--canvas-live-change, 600ms) var(--ease-out) forwards;
+}
+
+@keyframes marketing-live {
+  to {
+    opacity: 0;
+  }
+}
+
+/* A node added by a teammate pops in */
+.features-canvas-pop {
+  animation: features-canvas-pop var(--duration-slow) var(--ease-out) both;
+}
+
+@keyframes features-canvas-pop {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+/*
+ * A version sheet shows its content (header, diagram, the "In review" border
+ * beam) only while it's at the front of the deck; Stack marks the front sheet's
+ * wrapper with data-top. The older sheets peek out above it as bare card edges,
+ * instead of showing their titles cut in half, and each sheet's content fades
+ * in as it comes forward.
+ */
+.features-version-sheet > * {
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+[data-top] .features-version-sheet > * {
+  opacity: 1;
+}
+
+/*
+ * Versions card: the deck of version sheets (Stack, layout "deck"). Centered,
+ * with room above for the two older sheets, which peek out 16px each.
+ */
+.features-versions {
+  @apply mx-auto h-full;
+  width: var(--features-versions-width);
+  padding-block: var(--features-versions-peek) var(--features-versions-inset);
+  --features-versions-width: min(15rem, 80%);
+  --features-versions-peek: 3rem;
+  --features-versions-inset: 1rem;
+}
+
+/*
+ * How it works (ADR-0034): the journey (J1–J4) on a scroll timeline
+ * (Aceternity Timeline, shared/components/animations/timeline.tsx).
+ */
+
+/* A step's title and copy stick just below the landing header while you scroll past its card */
+.how-step-sticky {
+  top: calc(var(--header-height) + var(--gap-group));
+}
+
+/*
+ * The step number on the line. It lights up (a --primary disc fades in over
+ * it) as the step scrolls up to where the beam's tip runs, and stays lit.
+ * Scroll-driven (animation-timeline: view()), opacity only. Where that isn't
+ * supported, the number stays neutral. Under reduced motion it's a still
+ * color change, not movement.
+ */
+.how-step-marker {
+  @apply relative flex size-7 items-center justify-center rounded-full border bg-background text-caption font-medium text-muted-foreground;
+
+  &::after {
+    @apply absolute -inset-px flex items-center justify-center rounded-full bg-primary text-primary-foreground;
+    content: attr(data-step);
+    opacity: 0;
+  }
+
+  @supports (animation-timeline: view()) {
+    &::after {
+      animation: how-step-lit linear both;
+      animation-timeline: view();
+      animation-range: cover 45% cover 55%;
+    }
+  }
+}
+
+@keyframes how-step-lit {
+  to {
+    opacity: 1;
+  }
+}
+
+/*
+ * A teammate's presence cursor (D18, _components/presence-cursor.tsx): it
+ * glides to each point of its script, and while dragging (data-dragging) it
+ * moves on the drag's timing. Its tip is the element's top-left corner. A
+ * canvas can set --cursor-travel and --cursor-drag (the Features canvas does);
+ * otherwise 800ms and 600ms. Used by: the canvas card (Features), the design
+ * step (How it works)
+ */
+.marketing-cursor {
+  @apply pointer-events-none absolute top-0 left-0 z-10 flex items-start;
+  transition: translate var(--cursor-travel, 800ms) var(--ease-out);
+
+  &[data-dragging] {
+    transition-duration: var(--cursor-drag, 600ms);
+  }
+}
+
+/*
+ * A step's screen (ADR-0035): a scene built from the app's own components,
+ * played by the scroll (shared/components/animations/scroll-scene.tsx). The
+ * height is a token, so every step is the same size.
+ * Used by: every How it works step
+ */
+.how-screen {
+  height: var(--how-screen-height);
+  --how-screen-height: 22rem;
+
+  @media (width >= 48rem) {
+    --how-screen-height: 24rem;
+  }
+
+  @media (width >= 64rem) {
+    --how-screen-height: 28rem;
+  }
+}
+
+/*
+ * A part that is always laid out (so the rows below never jump) but shows
+ * only from its beat on (data-shown): it fades in and rises 4px.
+ * Used by: the members list (setup step), the changes and comments (review
+ * step), the members on the Insights tab (Workspace)
+ */
+.marketing-reveal {
+  opacity: 0;
+  translate: 0 0.25rem;
+  transition:
+    opacity var(--duration-slow) var(--ease-out),
+    translate var(--duration-slow) var(--ease-out);
+
+  &[data-shown] {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* A button the scene presses (data-pressed). Used by: Submit (design step), Approve (review step), Accept (Workspace Tasks tab) */
+.marketing-press {
+  transition: scale var(--duration-fast) var(--ease-out);
+
+  &[data-pressed] {
+    scale: 0.94;
+  }
+}
+
+/*
+ * A notification, floating at the top right of a screen's content (its parent
+ * is relative): a stock small Card that slides down as it appears.
+ * Used by: the describe and design steps
+ */
+.how-toast {
+  @apply absolute inset-x-3 top-3 z-10 @md:left-auto @md:w-80;
+  animation: how-toast var(--duration-slow) var(--ease-out) both;
+}
+
+@keyframes how-toast {
+  from {
+    opacity: 0;
+    translate: 0 -0.5rem;
+  }
+}
+
+/* The chat's messages sit at the bottom; older ones slide off the top behind a short fade */
+.how-chat {
+  @apply flex h-full flex-col justify-end gap-stack overflow-hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 2rem);
+  mask-image: linear-gradient(to bottom, transparent, black 2rem);
+}
+
+/*
+ * A marked phrase in the requirements: a --primary highlighter bar under it
+ * that sweeps in (a scale, transform only) once data-on is set. The caller
+ * staggers phrases with --mark-delay.
+ */
+.how-mark {
+  /* inline-block: a phrase never splits across lines, so its bar stays whole */
+  @apply relative isolate inline-block;
+
+  &::before {
+    @apply absolute inset-x-0 bottom-0 h-1/2 origin-left rounded-sm bg-primary/35;
+    content: "";
+    z-index: -1;
+    scale: 0 1;
+    transition: scale var(--duration-slow) var(--ease-out) var(--mark-delay, 0ms);
+  }
+
+  &[data-on]::before {
+    scale: 1 1;
+  }
+}
+
+/*
+ * A diagram node's icon tile in its palette slot (design-system § 3.3, D7,
+ * Proposed values): a tinted background, border and icon in one hue.
+ * Used by: the Features canvas card, the How it works design step
+ */
+.marketing-node-tile {
+  @apply flex size-6 shrink-0 items-center justify-center rounded-md border [&_svg]:size-3.5;
+  background-color: oklch(0.96 0.03 var(--slot-hue));
+  border-color: oklch(0.75 0.1 var(--slot-hue));
+  color: oklch(0.42 0.12 var(--slot-hue));
+
+  &[data-slot-color="cyan"] {
+    --slot-hue: 210;
+  }
+  &[data-slot-color="blue"] {
+    --slot-hue: 250;
+  }
+  &[data-slot-color="green"] {
+    --slot-hue: 150;
+  }
+  &[data-slot-color="amber"] {
+    --slot-hue: 80;
+  }
+  &[data-slot-color="orange"] {
+    --slot-hue: 50;
+  }
+}
+
+.dark .marketing-node-tile {
+  background-color: oklch(0.26 0.05 var(--slot-hue));
+  border-color: oklch(0.55 0.1 var(--slot-hue));
+  color: oklch(0.85 0.08 var(--slot-hue));
+}
+
+/*
+ * The diagram of the design step: a fixed 30rem × 14rem stage, scaled in steps
+ * to its canvas's width (container queries on the @container around it in
+ * booking-diagram.tsx), like a zoomed-out canvas.
+ */
+.how-stage {
+  @apply absolute top-1/2 left-1/2;
+  width: 30rem;
+  height: 14rem;
+  translate: -50% -50%;
+  scale: var(--how-stage-zoom);
+  --how-stage-zoom: 0.45;
+}
+
+@container (width >= 18rem) {
+  .how-stage {
+    --how-stage-zoom: 0.6;
+  }
+}
+
+@container (width >= 22rem) {
+  .how-stage {
+    --how-stage-zoom: 0.7;
+  }
+}
+
+@container (width >= 27rem) {
+  .how-stage {
+    --how-stage-zoom: 0.85;
+  }
+}
+
+@container (width >= 31rem) {
+  .how-stage {
+    --how-stage-zoom: 1;
+  }
+}
+
+/*
+ * A diagram edge: a 1.5px line in currentColor (D22) that draws in from its
+ * start by scaling along its axis (transform only, D12). data-drawn shows it;
+ * the caller staggers them with transition-delay.
+ */
+.how-edge {
+  @apply absolute;
+  border-color: currentColor;
+  transition: scale var(--how-edge-draw) var(--ease-out);
+  --how-edge-draw: 500ms;
+
+  &[data-axis="x"] {
+    @apply origin-left border-t-[1.5px];
+    scale: 0 1;
+  }
+
+  &[data-axis="y"] {
+    @apply origin-top border-l-[1.5px];
+    scale: 1 0;
+  }
+
+  &[data-drawn] {
+    scale: 1 1;
+  }
+}
+
+/*
+ * Workspace (ADR-0037): tabs that tour Tasks, Chat and Insights, each playing
+ * its screen in one app window (_components/workspace-section/).
+ */
+
+/*
+ * The active tab's progress line: a --border track along the tab's bottom
+ * edge (its left edge from lg, where the tabs stack), filled with --primary
+ * by a scale (transform only, D12). While the tour plays (data-touring) the
+ * fill takes --workspace-dwell; when it ends, the next tab opens (the tabs'
+ * onAnimationEnd). It freezes where it is while the tour is held (data-held:
+ * paused, off screen, or a mouse or focus on the tab list). Without data-touring
+ * (a tab was picked, or reduced motion) it is simply full: the active marker.
+ */
+.workspace-progress {
+  @apply pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-border lg:inset-x-auto lg:inset-y-0 lg:left-0 lg:h-auto lg:w-0.5;
+  --workspace-dwell: 9s;
+
+  &::after {
+    @apply absolute inset-0 origin-left bg-primary lg:origin-top;
+    content: "";
+  }
+
+  &[data-touring]::after {
+    animation: workspace-progress var(--workspace-dwell) linear both;
+  }
+
+  &[data-touring][data-held]::after {
+    animation-play-state: paused;
+  }
+}
+
+/* The fill grows along the bottom edge (scaleX), or down the left edge from lg (scaleY) */
+@keyframes workspace-progress {
+  from {
+    scale: 0 1;
+  }
+}
+
+@media (width >= 64rem) {
+  @keyframes workspace-progress {
+    from {
+      scale: 1 0;
+    }
+  }
+}
+
+/* The window's height is a token, so every tab's screen is the same size and nothing below jumps */
+.workspace-screen {
+  height: var(--workspace-screen-height);
+  --workspace-screen-height: 24rem;
+
+  @media (width >= 48rem) {
+    --workspace-screen-height: 26rem;
+  }
+
+  @media (width >= 64rem) {
+    --workspace-screen-height: 28rem;
+  }
+}
+
+/* Chat tab: messages sit at the bottom; older ones slide off the top behind a short fade */
+.workspace-chat {
+  @apply flex min-h-0 flex-1 flex-col justify-end gap-stack overflow-hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 2rem);
+  mask-image: linear-gradient(to bottom, transparent, black 2rem);
+}
+
+/*
+ * Insights tab: a day's bar in the activity chart. It grows up from the
+ * baseline once data-shown is set (a scale, D12); the caller sets its height
+ * and staggers the bars with transition-delay.
+ */
+.workspace-bar {
+  @apply w-full origin-bottom rounded-sm;
+  scale: 1 0;
+  transition: scale var(--duration-slow) var(--ease-out);
+
+  &[data-shown] {
+    scale: 1 1;
+  }
+}

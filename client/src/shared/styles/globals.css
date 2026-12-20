@@ -1,0 +1,526 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "./shadcn-theme.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design tokens — see docs/design-system.md.
+ * Static scales (type, easing) live in @theme; theme-dependent values are
+ * CSS variables in :root / .dark, mapped to utilities in @theme inline.
+ */
+
+/*
+ * Type scale (D9, D24 rev. by ADR-0022, D31 / ADR-0025): 15px UI text, 16px body.
+ * text-sm is 15px, so stock shadcn components (which use text-sm) render at our
+ * UI size unedited. text-base is 16px body copy; inputs (`text-base md:text-sm`)
+ * are 16px on phones (no iOS focus zoom) and 15px from md.
+ * text-caption (13px) is the secondary/small text step.
+ */
+@theme {
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.125rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.375rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.0625rem;
+  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.25rem;
+  /* Display sizes: landing hero heading only (ADR-0025 amendment) */
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: 2.75rem;
+  --text-5xl: 3rem;
+  --text-5xl--line-height: 3.5rem;
+
+  /* Headings 20px and up (design-system § 4.1) */
+  --tracking-tight: -0.01em;
+
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Typing caret (Magic UI TypingAnimation, ADR-0030): `animate-blink-cursor` */
+  --animate-blink-cursor: blink-cursor 1.2s step-end infinite;
+  @keyframes blink-cursor {
+    0%,
+    49% {
+      opacity: 1;
+    }
+    50%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* Flat UI (D11): no shadow utilities exist, so shadcn's shadow-* classes render nothing */
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+}
+
+@theme inline {
+  /* Fonts (D8): variables are set on <html> by next/font in the root layout */
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-geist-sans);
+
+  /* Core colors */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-surface-raised: var(--surface-raised);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Status colors: solid pair + subtle pair */
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-subtle: var(--destructive-subtle);
+  --color-destructive-subtle-foreground: var(--destructive-subtle-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-subtle: var(--success-subtle);
+  --color-success-subtle-foreground: var(--success-subtle-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-warning-subtle-foreground: var(--warning-subtle-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-subtle: var(--info-subtle);
+  --color-info-subtle-foreground: var(--info-subtle-foreground);
+
+  /* Presence (D18): collaborator cursors, selection outlines, avatar rings */
+  --color-presence-1: var(--presence-1);
+  --color-presence-2: var(--presence-2);
+  --color-presence-3: var(--presence-3);
+  --color-presence-4: var(--presence-4);
+  --color-presence-5: var(--presence-5);
+  --color-presence-6: var(--presence-6);
+  --color-presence-7: var(--presence-7);
+  --color-presence-8: var(--presence-8);
+  --color-presence-9: var(--presence-9);
+  --color-presence-10: var(--presence-10);
+
+  /* Charts (shadcn defaults, unused for now) */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Sidebar (shadcn sidebar component) */
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Radius scale (D10), derived from --radius */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* Landing header (D26): spacing utilities h-banner, h-navbar, pt-header, top-header … */
+  --spacing-banner: var(--banner-size);
+  --spacing-navbar: var(--navbar-height);
+  --spacing-header: var(--header-height);
+
+  /*
+   * Gap scale (D27): spacing BETWEEN elements, named by purpose.
+   * Works with gap-*, space-x/y-*, p-*, m-* (e.g. gap-inline, space-y-stack, py-section).
+   * Note: as spacing keys they also create size-icon / w-stack etc. Never use those.
+   */
+  --spacing-icon: var(--gap-icon);
+  --spacing-inline: var(--gap-inline);
+  --spacing-field: var(--gap-field);
+  --spacing-stack: var(--gap-stack);
+  --spacing-group: var(--gap-group);
+  --spacing-section: var(--gap-section);
+
+  /* Glass edge (D29): border-glass-edge */
+  --color-glass-edge: var(--glass-edge);
+}
+
+/*
+ * Page padding (D28): the page's outer edges. Two utilities, because the axes
+ * have different values: px-page (header, sections, footer, main) and py-page
+ * (main content). Values switch at md / lg by themselves.
+ */
+@utility px-page {
+  padding-inline: var(--page-padding-x);
+}
+@utility py-page {
+  padding-block: var(--page-padding-y);
+}
+
+/*
+ * Shared patterns (ADR-0032): class combinations repeated in more than one
+ * feature get one name here. A combination repeated inside one feature only
+ * goes in that feature's styles.css. One-off styles stay in the JSX.
+ * They are utilities, so they take variants and work inside @apply.
+ */
+
+/* A page or section heading: 24px semibold (design-system § 4.1). Used by: landing section headings, auth page titles */
+@utility type-title {
+  @apply text-2xl font-semibold tracking-tight text-balance;
+}
+
+/*
+ * Page scrollbar (ADR-0033): OverlayScrollbars theme, set by PageScrollbars.
+ * A pill thumb floating over the content, in the theme's scrollbar color,
+ * stepping up on hover and while dragged. No track fill.
+ */
+.os-theme-coordify {
+  box-sizing: border-box;
+  --os-size: 10px;
+  --os-padding-perpendicular: 2px;
+  --os-padding-axis: 2px;
+  --os-track-border-radius: 9999px;
+  --os-handle-border-radius: 9999px;
+  --os-handle-interactive-area-offset: 4px;
+  --os-handle-bg: var(--scrollbar-thumb);
+  --os-handle-bg-hover: color-mix(in oklch, var(--muted-foreground) 60%, var(--background));
+  --os-handle-bg-active: color-mix(in oklch, var(--muted-foreground) 75%, var(--background));
+}
+
+/*
+ * Glass (D29): frosted surface for elements that float over content
+ * (e.g. the sticky landing header). Translucency + blur, no shadow (D11).
+ * Falls back to a solid surface when the user prefers reduced transparency.
+ * Edges are added separately, e.g. `border-b border-border-strong`.
+ */
+@utility bg-glass {
+  /* page background tinted with --glass-tint of primary (indigo), at --glass-opacity */
+  background-color: color-mix(
+    in oklch,
+    color-mix(in oklch, var(--primary) var(--glass-tint), var(--background))
+      var(--glass-opacity),
+    transparent
+  );
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: color-mix(
+      in oklch,
+      var(--primary) var(--glass-tint),
+      var(--background)
+    );
+    backdrop-filter: none;
+  }
+}
+
+/*
+ * Content on glass (D29): full-contrast text (muted colors can fail on a
+ * see-through surface). Links are underlined inline text in full foreground,
+ * and an icon inside a link is sized to the text — no icon classes needed.
+ */
+@utility text-on-glass {
+  color: var(--foreground);
+
+  & :where(a) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    color: var(--foreground);
+    font-weight: 500;
+    text-decoration-line: underline;
+    text-decoration-color: color-mix(
+      in oklch,
+      var(--foreground) 40%,
+      transparent
+    );
+    text-underline-offset: 3px;
+    transition: text-decoration-color var(--duration-fast) var(--ease-out);
+  }
+  & :where(a:hover) {
+    text-decoration-color: var(--foreground);
+  }
+  & :where(a) svg {
+    width: 1em;
+    height: 1em;
+  }
+}
+
+/* Light theme — warm grays + indigo (D4, D5) */
+:root {
+  --radius: 0.5rem;
+
+  /* Motion (D12, revised 2026-12-12) — use as duration-(--duration-fast).
+     Mirrored for Motion in src/shared/lib/motion.ts: change both together */
+  --duration-fast: 220ms;
+  --duration-base: 280ms;
+  --duration-slow: 340ms;
+
+  /* Icons (D25): default icon size, the single knob for icons without a size-* class */
+  --icon-size: 1rem;
+
+  /*
+   * Landing header (D26) = promo banner + navbar.
+   * --banner-height is 0 until a [data-slot="header-banner"] element is on the
+   * page (rule below), so --header-height is always the real header height.
+   */
+  --banner-size: 2rem; /* 32px: the banner's own height */
+  --banner-height: 0px; /* space it takes right now */
+  --navbar-height: 3rem; /* 48px */
+  --header-height: calc(var(--banner-height) + var(--navbar-height));
+
+  /* Gap scale (D27) — the only values for spacing between elements */
+  --gap-icon: 0.375rem; /* 6px:  icon ↔ its label */
+  --gap-inline: 0.5rem; /* 8px:  items in a row (buttons, badges, avatar + name) */
+  --gap-field: 0.5rem; /* 8px:  label ↔ input ↔ hint */
+  --gap-stack: 1rem; /* 16px: stacked items (form fields, cards in a list) */
+  --gap-group: 1.5rem; /* 24px: groups within a section (32px from lg) */
+  --gap-section: 3rem; /* 48px: page / landing sections (80px from lg) */
+
+  /* Page padding (D28) — px-page / py-page */
+  --page-padding-x: 1rem; /* 16px; 24px from md; 32px from lg */
+  --page-padding-y: 1.5rem; /* 24px; 32px from lg */
+
+  /* Glass (D29) — bg-glass: subtle frost */
+  --glass-blur: 12px;
+  --glass-opacity: 70%;
+  --glass-tint: 15%; /* share of primary (indigo) mixed into the glass */
+  --glass-edge: color-mix(
+    in oklch,
+    var(--primary) 30%,
+    transparent
+  ); /* border-glass-edge */
+
+  /*
+   * Scrollbars: native controls follow the theme (color-scheme), and the thumb
+   * is a quiet warm gray between the page and muted text, in both themes
+   */
+  color-scheme: light;
+  --scrollbar-thumb: color-mix(in oklch, var(--muted-foreground) 45%, var(--background));
+
+  --background: oklch(0.985 0.002 75);
+  --foreground: oklch(0.216 0.006 56);
+  /* The page color (owner, 2026-12-12): cards separate by their border only (D11) */
+  --card: var(--background);
+  --card-foreground: oklch(0.216 0.006 56);
+  --surface-raised: oklch(1 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.216 0.006 56);
+  --primary: oklch(0.54 0.19 279);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.97 0.001 106);
+  --secondary-foreground: oklch(0.216 0.006 56);
+  --muted: oklch(0.97 0.001 106);
+  --muted-foreground: oklch(0.54 0.013 58);
+  --accent: oklch(
+    0.92 0.003 75
+  ); /* menu/option highlight: visible on surface-raised */
+  --accent-foreground: oklch(0.216 0.006 56);
+  --border: oklch(0.923 0.003 49);
+  --border-strong: oklch(0.869 0.005 56);
+  --input: oklch(0.64 0.008 56);
+  --ring: oklch(0.54 0.19 279);
+
+  --destructive: oklch(0.53 0.2 27); /* passes AA as text on its own 10% tint */
+  --destructive-foreground: oklch(1 0 0);
+  --destructive-subtle: oklch(0.97 0.02 25);
+  --destructive-subtle-foreground: oklch(0.5 0.19 27);
+  --success: oklch(0.52 0.13 150);
+  --success-foreground: oklch(1 0 0);
+  --success-subtle: oklch(0.96 0.03 150);
+  --success-subtle-foreground: oklch(0.45 0.12 150);
+  --warning: oklch(0.77 0.15 75);
+  --warning-foreground: oklch(0.216 0.006 56);
+  --warning-subtle: oklch(0.97 0.04 85);
+  --warning-subtle-foreground: oklch(0.5 0.11 65);
+  --info: oklch(0.52 0.12 235);
+  --info-foreground: oklch(1 0 0);
+  --info-subtle: oklch(0.96 0.025 235);
+  --info-subtle-foreground: oklch(0.47 0.12 240);
+
+  /*
+   * Presence palette (D18, design-system § 3.4). The same in both themes, so it
+   * is only declared here. White label text passes 4.5:1 on every hue
+   * (4.95–5.98:1), and each hue is ≥3.3:1 against both page backgrounds.
+   */
+  --presence-1: oklch(0.55 0.17 25); /* red */
+  --presence-2: oklch(0.55 0.15 50); /* orange */
+  --presence-3: oklch(0.52 0.12 75); /* amber */
+  --presence-4: oklch(0.52 0.14 145); /* green */
+  --presence-5: oklch(0.52 0.1 185); /* teal */
+  --presence-6: oklch(0.53 0.11 215); /* cyan */
+  --presence-7: oklch(0.52 0.16 255); /* blue */
+  --presence-8: oklch(0.52 0.17 305); /* purple */
+  --presence-9: oklch(0.54 0.19 340); /* magenta */
+  --presence-10: oklch(0.56 0.18 0); /* pink */
+
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+
+  --sidebar: var(--card); /* mirrors --card */
+  --sidebar-foreground: oklch(0.216 0.006 56);
+  --sidebar-primary: oklch(0.54 0.19 279);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.97 0.001 106);
+  --sidebar-accent-foreground: oklch(0.216 0.006 56);
+  --sidebar-border: oklch(0.923 0.003 49);
+  --sidebar-ring: oklch(0.54 0.19 279);
+}
+
+/* Landing header (D26): the banner takes space only while it is rendered */
+:root:has([data-slot="header-banner"]) {
+  --banner-height: var(--banner-size);
+}
+
+/* Gap scale (D27): larger gaps grow on desktop (lg, 1024px) */
+/* Page padding (D28): tablet step (md, 768px) */
+@media (width >= 48rem) {
+  :root {
+    --page-padding-x: 1.5rem; /* 24px */
+  }
+}
+
+@media (width >= 64rem) {
+  :root {
+    --gap-group: 2rem; /* 32px */
+    --gap-section: 5rem; /* 80px */
+    --page-padding-x: 2rem; /* 32px (D28) */
+    --page-padding-y: 2rem; /* 32px (D28) */
+  }
+}
+
+/* Dark theme (default) — warm near-black (D3, D6) */
+.dark {
+  color-scheme: dark;
+  --scrollbar-thumb: color-mix(in oklch, var(--muted-foreground) 35%, var(--background));
+
+  --background: oklch(0.145 0.004 49);
+  --foreground: oklch(0.97 0.001 106);
+  /* The page color (owner, 2026-12-12): cards separate by their border only (D11) */
+  --card: var(--background);
+  --card-foreground: oklch(0.97 0.001 106);
+  --surface-raised: oklch(0.225 0.006 56);
+  --popover: oklch(0.225 0.006 56);
+  --popover-foreground: oklch(0.97 0.001 106);
+  --primary: oklch(0.68 0.15 279);
+  --primary-foreground: oklch(0.145 0.004 49);
+  --secondary: oklch(0.24 0.006 56);
+  --secondary-foreground: oklch(0.97 0.001 106);
+  --muted: oklch(0.24 0.006 56);
+  --muted-foreground: oklch(0.709 0.01 56);
+  --accent: oklch(
+    0.32 0.006 56
+  ); /* menu/option highlight: visible on surface-raised */
+  --accent-foreground: oklch(0.97 0.001 106);
+  --border: oklch(1 0 0 / 10%);
+  --border-strong: oklch(1 0 0 / 18%);
+  --input: oklch(1 0 0 / 35%);
+  --ring: oklch(0.68 0.15 279);
+
+  --destructive: oklch(0.68 0.19 25);
+  --destructive-foreground: oklch(0.145 0.004 49);
+  --destructive-subtle: oklch(0.25 0.06 25);
+  --destructive-subtle-foreground: oklch(0.8 0.11 25);
+  --success: oklch(0.7 0.15 150);
+  --success-foreground: oklch(0.145 0.004 49);
+  --success-subtle: oklch(0.24 0.05 150);
+  --success-subtle-foreground: oklch(0.82 0.12 150);
+  --warning: oklch(0.8 0.15 80);
+  --warning-foreground: oklch(0.145 0.004 49);
+  --warning-subtle: oklch(0.26 0.05 75);
+  --warning-subtle-foreground: oklch(0.86 0.12 85);
+  --info: oklch(0.7 0.12 235);
+  --info-foreground: oklch(0.145 0.004 49);
+  --info-subtle: oklch(0.24 0.05 240);
+  --info-subtle-foreground: oklch(0.82 0.09 235);
+
+  --sidebar: var(--card); /* mirrors --card */
+  --sidebar-foreground: oklch(0.97 0.001 106);
+  --sidebar-primary: oklch(0.68 0.15 279);
+  --sidebar-primary-foreground: oklch(0.145 0.004 49);
+  --sidebar-accent: oklch(0.24 0.006 56);
+  --sidebar-accent-foreground: oklch(0.97 0.001 106);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.68 0.15 279);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply font-sans;
+    /* Smooth in-page scrolling (anchor links). Route changes still jump: data-scroll-behavior on <html>. Off under reduced motion (below) */
+    scroll-behavior: smooth;
+    /*
+     * Inner scroll containers keep native scrollbars, thin and in the theme's
+     * thumb color (inherited). The page's own scrollbar is an overlay (below)
+     */
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  /* scrollbar-width isn't inherited, hence *: no arrow buttons, a narrow track */
+  * {
+    scrollbar-width: thin;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  /*
+   * Icon size (D25): CSS beats the SVG's width/height attributes, while utility
+   * classes beat this base rule — so shadcn's per-variant sizes and size-* classes
+   * on an icon still win.
+   */
+  svg.lucide {
+    width: var(--icon-size);
+    height: var(--icon-size);
+  }
+
+  /* Line art (D22): every shape inside <LineArt> keeps a 1.5px stroke at any drawn size */
+  .line-art * {
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* Focus (D19) is defined in shadcn-theme.css so it also overrides component classes */
+  .flex-column {
+    @apply flex flex-col items-center justify-center;
+  }
+  /* Reduced motion (D12): switch off movement */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

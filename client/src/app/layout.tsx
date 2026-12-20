@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+// OverlayScrollbars' base styles first, so the theme in globals.css builds on them (ADR-0033)
+import "overlayscrollbars/overlayscrollbars.css";
+import "@/shared/styles/globals.css";
+import { ThemeProvider } from "@/shared/providers/theme-provider";
+import { IconProvider } from "@/shared/providers/icon-provider";
+import { MotionProvider } from "@/shared/providers/motion-provider";
+import { PageScrollbars } from "@/shared/components/page-scrollbars";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -21,9 +27,28 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      // Next 16: keep route changes instant while CSS scrolls in-page links smoothly
+      data-scroll-behavior="smooth"
+      // Hides the native page scrollbar before PageScrollbars takes over (no flicker, ADR-0033)
+      data-overlayscrollbars-initialize=""
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased `}
+      suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      
+
+      <body className="min-h-full flex flex-col" data-overlayscrollbars-initialize="">
+ <ThemeProvider
+            attribute="class"
+            defaultTheme="dark"
+            enableSystem
+            disableTransitionOnChange
+          >
+        <IconProvider>
+          <MotionProvider>{children}</MotionProvider>
+          <PageScrollbars />
+        </IconProvider>
+          </ThemeProvider>
+      </body>
     </html>
   );
 }

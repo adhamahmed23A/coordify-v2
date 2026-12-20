@@ -36,3 +36,11 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+## Project architecture
+
+The approved frontend architecture and design system are in [docs/README.md](docs/README.md). Before writing code:
+
+- Follow the accepted decisions in `docs/` and the ADRs in `docs/adr/`. They are the single source of truth.
+- Ask the project owner before introducing a new library, dependency, convention or pattern.
+- When a decision changes, record it as a new ADR that supersedes the old one, and update the affected docs in the same change.
