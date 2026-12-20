@@ -39,7 +39,7 @@
 
 ## 3. Adding shadcn components
 
-1. Run `npx shadcn add <component>`. The output goes to `src/shared/ui/`, per `components.json`.
+1. Run `pnpm dlx shadcn add <component>` from `client/`. The output goes to `src/shared/ui/`, per `components.json`.
 2. **Change its `cn` import** to `import { cn } from "@/shared/lib/utils"`. The CLI writes `from "cn"`, but the configured `cn` in `utils.ts` knows the custom font sizes (`text-caption`); without it, a later text color class drops `text-caption`. ESLint flags a direct import. This is the only edit made to a generated file.
 3. **Use it as it is.** Don't edit the generated file to match the design system. Tokens and the compatibility layer handle text size, shadows, focus, floating borders and overlays ([design-system.md § 15](design-system.md#15-shadcn-compatibility-layer-adr-0022), ADR-0022).
 4. Check it in both themes. If something doesn't match, fix it with a token or one documented rule in `src/shared/styles/shadcn-theme.css`, never by forking the component.

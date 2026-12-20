@@ -1,18 +1,14 @@
 version: 2
 updates:
+  # One entry covers the whole pnpm workspace (client and server)
   - package-ecosystem: npm
-    directory: /client
+    directory: /
     schedule:
       interval: weekly
-    commit-message:
-      prefix: 'chore(client)'
-
-  - package-ecosystem: npm
-    directory: /server
-    schedule:
-      interval: weekly
-    commit-message:
-      prefix: 'chore(server)'
+    groups:
+      # Minor and patch updates arrive as one PR instead of one per package
+      minor-and-patch:
+        update-types: [minor, patch]
 
   # Keeps the action versions in the CI workflows up to date
   - package-ecosystem: github-actions
