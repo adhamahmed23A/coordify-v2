@@ -22,6 +22,9 @@ Keep it. Primitives live in `src/shared/ui/`. Every added component is adapted t
 ## Reasoning
 It gives full ownership of the components, accessible behavior, and an easy fit with custom tokens.
 
+## Amendment (2026-12-12, shadcn first)
+The owner made shadcn's predefined components the main building blocks: whenever a shadcn component fits (`Card`, `Button`, `Badge`, `Dialog` …), it is added with the CLI and used, instead of a hand-built element with the same look. Hand-built UI is only for jobs shadcn has no component for. Callers may adjust a component through its `className` (for example, `text-base` for landing body copy, D31), but never edit the component file (ADR-0022). The rule is in the implementation guidelines § 5. First applied to the landing Features cards (ADR-0029).
+
 ## Trade-offs and consequences
 - Each component added through the CLI needs review: `text-sm`→`text-base`, shadows removed, focus outline applied.
 - **Amended by ADR-0022:** this per-component review is no longer needed. Stock components are used unedited, and tokens plus `shadcn-theme.css` handle the adaptation.

@@ -1,6 +1,6 @@
 # ADR-0022: shadcn compatibility layer: use stock components unedited
 
-- **Status:** Accepted
+- **Status:** Accepted. The `text-base` = 15px part is superseded by ADR-0025
 - **Date:** 2026-12-11
 - **Decision ids:** D24 (revised), D11, D15, D19
 - **Supersedes:** ADR-0019
@@ -51,3 +51,8 @@ It gives the owner the requested workflow ("add and use") at the cost of one sma
 - The overrides depend on shadcn's `data-slot` naming (`*-content`, `*-popup`, `*-overlay`, `card`). If shadcn renames slots, the layer needs updating.
 - Components with `transition-all` fade the focus outline in over about 150ms.
 - Every override rule must map to a design decision, and the file stays small.
+
+## Amendment (2026-12-13, input groups)
+`InputGroup` shows focus on the **group** (`border-ring ring-3`), while the global focus rule put the outline on the inner input, so it wrapped the text box but left out the icon and buttons. One rule set in `shadcn-theme.css` fixes it: no outline on `[data-slot="input-group-control"]`, the 2px `--ring` outline (2px offset) on `[data-slot="input-group"]` while its control has `:focus-visible`, and no ring halo on the group (focus or invalid). The group's `border-ring` / `border-destructive` edge stays. Verified in a browser on the sign-up form, dark theme.
+
+Same day, follow-up: with a 2px offset, a focused field showed its `border-ring` edge, a dark gap and the outline, a double ring that didn't hug the field. Text fields (`[data-slot=input]`, `[data-slot=textarea]`, and `input-group` as above) now use `outline-offset: -1px`, so the 2px outline covers the 1px border. Their `outline-color` is set to `--ring` at rest too, so `transition-colors` no longer fades the outline in from the text color. Other controls keep the 2px offset.

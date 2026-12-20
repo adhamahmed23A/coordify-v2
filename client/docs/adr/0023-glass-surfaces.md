@@ -26,6 +26,9 @@ Translucency and blur aren't shadows, so D11 holds. Content on glass gets full-c
 ## Amendment (2026-12-11)
 The owner chose **primary-colored glass for all glass surfaces**: indigo-tinted frost (background + 15% primary, at 70%) with a faint indigo edge (`border-glass-edge`), replacing the neutral frost. Text stays `--foreground`, which still passes AA; muted text fails on it.
 
+## Amendment (2026-12-11, hero announcement)
+The owner chose glass for the landing hero's **announcement pill** (`bg-glass`, `border-glass-edge`, `text-on-glass`), although it does not float over content. It is a deliberate exception to the "only over content" rule: on the plain page background the pill shows as the indigo tint, without visible blur. Other non-floating surfaces still use `bg-card` or `bg-surface-raised`.
+
 ## Trade-offs and consequences
 - `backdrop-filter` has a rendering cost. Use glass only on a few surfaces, like the header.
 - Over very busy content, contrast depends on the 70% opacity. Don't lower it below that without a contrast check.

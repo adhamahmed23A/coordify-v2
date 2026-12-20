@@ -12,6 +12,7 @@
 ## 2. Creating a component
 
 1. **Decide where it lives:**
+   - First check whether a shadcn component already does the job, and use it if it does (§ 5, shadcn first).
    - A primitive with no product knowledge goes in `shared/ui/` (prefer adding it with the shadcn CLI).
    - A generic composite goes in `shared/components/`.
    - Anything that knows a product entity goes in `features/<f>/components/`.
@@ -23,7 +24,7 @@
    - Interactive elements get `data-slot` attributes, following shadcn's convention.
 4. **Put the component's content in one object at the top of its file** (A23):
    - Name it `<COMPONENT>_CONTENT` (e.g. `BANNER_CONTENT`, `THEME_TOGGLE_CONTENT`), declared with `as const`, above the component in the same file. No separate constants files.
-   - It holds **everything a user reads or that points somewhere**: visible copy, URLs, aria-labels, screen-reader text, option lists. Class names stay in the JSX.
+   - It holds **everything a user reads or that points somewhere**: visible copy, URLs, aria-labels, screen-reader text, option lists. Class names stay in the JSX, except combinations used more than once: those get a name in the feature's `styles.css` (repeated inside one feature) or in `globals.css` (repeated across features), ADR-0032. Route groups without a feature keep their `styles.css` (ADR-0024).
    - The JSX reads from it (`{BANNER_CONTENT.message}`) and never hard-codes strings.
    ```tsx
    const BANNER_CONTENT = {
@@ -39,9 +40,10 @@
 ## 3. Adding shadcn components
 
 1. Run `npx shadcn add <component>`. The output goes to `src/shared/ui/`, per `components.json`.
-2. **Use it as it is.** Don't edit the generated file to match the design system. Tokens and the compatibility layer handle text size, shadows, focus, floating borders and overlays ([design-system.md § 15](design-system.md#15-shadcn-compatibility-layer-adr-0022), ADR-0022).
-3. Check it in both themes. If something doesn't match, fix it with a token or one documented rule in `src/shared/styles/shadcn-theme.css`, never by forking the component.
-4. Never edit a primitive just to fit one feature. Wrap it, or add a variant.
+2. **Change its `cn` import** to `import { cn } from "@/shared/lib/utils"`. The CLI writes `from "cn"`, but the configured `cn` in `utils.ts` knows the custom font sizes (`text-caption`); without it, a later text color class drops `text-caption`. ESLint flags a direct import. This is the only edit made to a generated file.
+3. **Use it as it is.** Don't edit the generated file to match the design system. Tokens and the compatibility layer handle text size, shadows, focus, floating borders and overlays ([design-system.md § 15](design-system.md#15-shadcn-compatibility-layer-adr-0022), ADR-0022).
+4. Check it in both themes. If something doesn't match, fix it with a token or one documented rule in `src/shared/styles/shadcn-theme.css`, never by forking the component.
+5. Never edit a primitive just to fit one feature. Wrap it, or add a variant.
 
 ## 4. Organizing a feature
 
@@ -52,6 +54,7 @@
 
 ## 5. Reusing components
 
+- **shadcn components come first** (owner rule, 2026-12-12; ADR-0017 amendment). Build UI from shadcn's predefined components whenever one fits the job: `Card`, `Button`, `Badge`, `Dialog`, `Tabs`, `Input` and so on. If it isn't in `shared/ui/` yet, add it with the CLI (§ 3) and use it as it is. Build an element by hand only when shadcn has no component for it. Never recreate a shadcn component's look with utility classes: a `div` with `rounded-xl border bg-card` should be a `Card`.
 - Check `shared/ui` and `shared/components` before building anything new.
 - Prefer composition (`children`, render props, slots) over adding boolean props.
 - When a feature component becomes useful elsewhere, export it from the feature's `index.ts` instead of copying it.
@@ -126,7 +129,7 @@ Rules:
 - **Colors:** use semantic utilities only (`bg-background`, `text-muted-foreground`, `border-border-strong`, `bg-primary`). **No raw hex or oklch values, and no Tailwind palette colors** (`bg-zinc-100`) in components.
 - **Status:** use the success, warning, info and destructive token pairs, always with an icon or label.
 - **Diagram and presence colors:** use the `--diagram-*` and `--presence-*` tokens only, through their helpers.
-- **Typography:** use the `text-*` scale. `text-sm` and `text-base` are both the 15px UI size, and `text-caption` (13px) is for secondary text. Don't use arbitrary font sizes (`text-[14px]`).
+- **Typography:** use the `text-*` scale. `text-sm` is the 15px UI size, `text-base` is 16px body copy (ADR-0025), and `text-caption` (13px) is for secondary text. Don't use arbitrary font sizes (`text-[14px]`).
 - **Spacing:** spacing between elements uses **only** the gap tokens: `gap-icon`, `gap-inline`, `gap-field`, `gap-stack`, `gap-group`, `gap-section` ([design-system.md § 5](design-system.md#gap-scale-d27)). No raw numbers like `gap-4`. Page edges use `px-page` / `py-page` (D28), never raw padding. Padding inside a component may use the Tailwind scale. Avoid arbitrary values; if one seems necessary, raise it as a token proposal.
 - **Radius:** use `rounded-lg` for controls and `rounded-xl` for cards and panels.
 - **Never use `shadow-*`** (D11).
